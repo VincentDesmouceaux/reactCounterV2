@@ -2,75 +2,78 @@ import "./App.css";
 import { useState } from "react";
 
 function App() {
-  const [counters, setCounterS] = useState([0, 4]);
+  const [counters, setCounters] = useState([0, 4]);
 
-  const handleClick = (action) => {
-    if (action === "minus") {
-      setCounterS(counters - 1);
-    } else if (action === "plus") {
-      setCounterS(counters + 1);
-    } else if (action === "reset") {
-      setCounterS(0);
-    }
+  const handleClick = (index, action) => {
+    setCounters((previousCounters) =>
+      previousCounters.map((counter, currentIndex) => {
+        if (currentIndex !== index) {
+          return counter;
+        }
+
+        switch (action) {
+          case "minus":
+            return Math.max(0, counter - 1);
+
+          case "plus":
+            return Math.min(10, counter + 1);
+
+          case "reset":
+            return 0;
+
+          default:
+            return counter;
+        }
+      })
+    );
+  };
+
+  const addCounter = () => {
+    setCounters((previousCounters) => [
+      ...previousCounters,
+      0,
+    ]);
   };
 
   return (
     <div>
-      {counters.map((counter) => {
-        console.log(
-          <div className="container">
-            <header className="container">
-              <i class="fa-solid fa-hourglass-start"></i>
-              <span>React Counter V2</span>
-            </header>
+      <header className="container">
+        <i className="fa-solid fa-hourglass-start"></i>
+        <span>React Counter V2</span>
+      </header>
 
-            <div className="buttons-container">
-              <button
-                className="add"
-                onClick={() => {
-                  const newCounter = [...counters];
-                  newCounter.push(<div className="container"></div>);
-                  setCounterS(newCounter);
-                }}
-              >
-                Add Counter
+      <button className="add" onClick={addCounter}>
+        Add Counter
+      </button>
+
+      {counters.map((counter, index) => (
+        <div className="container" key={index}>
+          <div className="buttons-container">
+            {counter > 0 && (
+              <button onClick={() => handleClick(index, "minus")}>
+                -
               </button>
+            )}
 
-              {counters !== 0 && (
-                <button
-                  onClick={() => {
-                    handleClick("minus");
-                  }}
-                >
-                  -
-                </button>
-              )}
+            <span>{counter}</span>
 
-              <span>{counters}</span>
-
-              {counters !== 10 && (
-                <button
-                  onClick={() => {
-                    handleClick("plus");
-                  }}
-                >
-                  +
-                </button>
-              )}
-            </div>
-            <div className="center">
-              <button
-                onClick={() => {
-                  handleClick("reset");
-                }}
-                className="reset"
-              >
-                Reset
+            {counter < 10 && (
+              <button onClick={() => handleClick(index, "plus")}>
+                +
               </button>
-            </div>
+            )}
           </div>
-        );
-      })}
+
+          <div className="center">
+            <button
+              className="reset"
+              onClick={() => handleClick(index, "reset")}
+            >
+              Reset
+            </button>
+          </div>
+        </div>
+      ))}
     </div>
   );
 }
